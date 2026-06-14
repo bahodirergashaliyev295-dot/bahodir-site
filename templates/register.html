@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ro'yxatdan o'tish</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .register-container { background: #fff; padding: 2.5rem; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); width: 100%; max-width: 400px; text-align: center; }
+        h2 { color: #2d3748; margin-bottom: 1.5rem; font-size: 1.8rem; font-weight: 600; }
+        .input-group { position: relative; margin-bottom: 1.25rem; }
+        .input-group i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #a0aec0; }
+        .input-group input { width: 100%; padding: 12px 15px 12px 45px; border: 1.5px solid #e2e8f0; border-radius: 10px; outline: none; font-size: 1rem; transition: all 0.3s ease; }
+        .input-group input:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
+        .btn { width: 100%; padding: 12px; background: #10b981; color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s ease; margin-top: 0.5rem; }
+        .btn:hover { background: #059669; }
+        .links { margin-top: 1.5rem; font-size: 0.9rem; color: #718096; }
+        .links a { color: #10b981; text-decoration: none; font-weight: 600; }
+        .links a:hover { text-shadow: 0 0 1px #10b981; }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <h2><i class="fa-solid fa-user-plus" style="color: #10b981; margin-right: 10px;"></i>Yangi hisob yaratish</h2>
+        <form action="/register" method="POST">
+            <div class="input-group">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" name="username" placeholder="Foydalanuvchi nomi" required>
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" name="password" placeholder="Parol yarating" required>
+            </div>
+            <button type="submit" class="btn">Ro'yxatdan o'tish</button>
+        </form>
+        <div class="links">
+            Profilingiz bormi? <a href="/login">Tizimga kirish</a>
+        </div>
+    </div>
+</body>
+</html>

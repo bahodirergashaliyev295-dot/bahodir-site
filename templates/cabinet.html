@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard | O'quv Platformasi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #4f46e5; 
+            --secondary: #6366f1; 
+            --bg: #f8fafc; 
+            --text: #1e293b; 
+            --success: #10b981; 
+            --danger: #ef4444; 
+        }
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background-color: var(--bg); 
+            margin: 0; 
+            display: flex; 
+        }
+        
+        /* Sidebar */
+        .sidebar { 
+            width: 260px; 
+            height: 100vh; 
+            background: #1e293b; 
+            color: white; 
+            padding: 20px; 
+            position: fixed; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        .sidebar h2 { 
+            font-size: 20px; 
+            border-bottom: 1px solid #334155; 
+            padding-bottom: 20px; 
+            text-align: center; 
+            margin-top: 0; 
+        }
+        .nav-item { 
+            padding: 15px; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            color: #cbd5e1; 
+            text-decoration: none; 
+            border-radius: 8px; 
+            transition: 0.3s; 
+            margin-bottom: 5px; 
+        }
+        .nav-item:hover, .active { 
+            background: var(--primary); 
+            color: white; 
+        }
+
+        /* Chiqish tugmasi uchun maxsus qizil stil */
+        .style-logout {
+            color: #ef4444 !important;
+            margin-top: 15px;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        .style-logout:hover {
+            background: #fee2e2 !important;
+            color: #b91c1c !important;
+            border-color: #ef4444 !important;
+        }
+
+        /* Main Content */
+        .main { 
+            margin-left: 300px; 
+            padding: 40px; 
+            width: calc(100% - 340px); 
+        }
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 40px; 
+        }
+        .user-card { 
+            background: white; 
+            padding: 10px 20px; 
+            border-radius: 50px; 
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+        }
+        
+        /* Subjects Grid */
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 25px; 
+        }
+        .card { 
+            background: white; 
+            border-radius: 16px; 
+            padding: 30px; 
+            text-align: center; 
+            transition: 0.3s; 
+            border: 1px solid #e2e8f0; 
+        }
+        .card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05); 
+            border-color: var(--primary); 
+        }
+        .card i { 
+            font-size: 40px; 
+            color: var(--primary); 
+            margin-bottom: 15px; 
+        }
+        .btn-start { 
+            margin-top: 20px; 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            width: 100%; 
+            transition: 0.3s; 
+        }
+        .btn-start:hover { 
+            background: #4338ca; 
+        }
+
+        /* Tables (Results) */
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            background: white; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); 
+        }
+        th, td { 
+            padding: 18px 24px; 
+            text-align: left; 
+            border-bottom: 1px solid #f1f5f9; 
+        }
+        th { 
+            background-color: #f8fafc; 
+            color: #64748b; 
+            font-weight: 600; 
+        }
+        .badge { 
+            padding: 6px 12px; 
+            border-radius: 20px; 
+            font-weight: 600; 
+            font-size: 13px; 
+        }
+        .badge-success { 
+            background: #d1fae5; 
+            color: #065f46; 
+        }
+
+        /* Forms (Settings) */
+        .form-card { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 16px; 
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); 
+            max-width: 500px; 
+        }
+        .input-group { 
+            margin-bottom: 20px; 
+        }
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-size: 14px; 
+            color: #64748b; 
+        }
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 8px; 
+            box-sizing: border-box; 
+        }
+        .alert { 
+            padding: 15px; 
+            border-radius: 8px; 
+            margin-bottom: 20px; 
+            font-weight: 600; 
+        }
+        .alert-success { 
+            background: #d1fae5; 
+            color: #065f46; 
+        }
+        .alert-error { 
+            background: #fee2e2; 
+            color: #991b1b; 
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="sidebar">
+        <h2><i class="fa-solid fa-graduation-cap"></i> EduTest</h2>
+        <a href="/cabinet?user={{ username }}&tab=subjects" class="nav-item {% if active_tab == 'subjects' %}active{% endif %}"><i class="fa-solid fa-book"></i> Fanlar</a>
+        <a href="/cabinet?user={{ username }}&tab=results" class="nav-item {% if active_tab == 'results' %}active{% endif %}"><i class="fa-solid fa-chart-line"></i> Natijalar</a>
+        <a href="/cabinet?user={{ username }}&tab=settings" class="nav-item {% if active_tab == 'settings' %}active{% endif %}"><i class="fa-solid fa-user-gear"></i> Sozlamalar</a>
+        
+        <a href="/" class="nav-item style-logout"><i class="fa-solid fa-right-from-bracket"></i> Chiqish</a>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <h1>
+                {% if active_tab == 'subjects' %}Fanlar Ro'yxati{% elif active_tab == 'results' %}Mening Natijalarim{% elif active_tab == 'settings' %}Profil Sozlamalari{% endif %}
+            </h1>
+            <div class="user-card">
+                <i class="fa-solid fa-circle-user" style="font-size: 24px; color: var(--primary);"></i>
+                <strong>{{ username }}</strong>
+            </div>
+        </div>
+
+        {% if active_tab == 'subjects' %}
+        <div class="grid">
+            {% for sub in subjects %}
+            <div class="card">
+                <i class="fa-solid {{ sub[2] }}"></i>
+                <h3>{{ sub[1] }}</h3>
+                <p>{{ sub[3] }}</p>
+                <a href="/start-test?user={{ username }}&subject={{ sub[1] }}" style="text-decoration: none;">
+                    <button class="btn-start">Testni boshlash</button>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if active_tab == 'results' %}
+        {% if results %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Fan nomi</th>
+                    <th>To'g'ri javoblar</th>
+                    <th>Foiz ko'rsatkich</th>
+                    <th>Sana</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for res in results %}
+                <tr>
+                    <td><strong>{{ res[0] }}</strong></td>
+                    <td>{{ res[1] }} / {{ res[2] }}</td>
+                    <td><span class="badge badge-success">{{ res[1] * 100 // res[2] }}%</span></td>
+                    <td>{{ res[3] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color: #64748b;">Siz hali hech qanday test topshirmadingiz.</p>
+        {% endif %}
+        {% endif %}
+
+        {% if active_tab == 'settings' %}
+        <div class="form-card">
+            <h3>Parolni o'zgartirish</h3>
+            
+            {% if msg == 'success' %}
+                <div class="alert alert-success">Parolingiz muvaffaqiyatli yangilandi!</div>
+            {% elif msg == 'error' %}
+                <div class="alert alert-error">Eski parol noto'g'ri kiritildi!</div>
+            {% endif %}
+
+            <form action="/update-password" method="post">
+                <input type="hidden" name="username" value="{{ username }}">
+                <div class="input-group">
+                    <label>Eski parol</label>
+                    <input type="password" name="old_password" required placeholder="******">
+                </div>
+                <div class="input-group">
+                    <label>Yangi parol</label>
+                    <input type="password" name="new_password" required placeholder="******">
+                </div>
+                <button type="submit" class="btn-start">Saqlash</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ subject_name }} | Imtihon</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #f8fafc; --text: #1e293b; --danger: #ef4444; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        
+        .test-container { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); max-width: 700px; width: 100%; position: relative; margin-top: 20px; }
+        
+        /* Top Header & Timer */
+        .test-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-bottom: 30px; }
+        .timer-box { background: #fee2e2; color: var(--danger); padding: 8px 16px; border-radius: 30px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        
+        /* Progress Bar */
+        .progress-container { background: #e2e8f0; height: 6px; border-radius: 3px; margin-bottom: 30px; overflow: hidden; }
+        .progress-bar { background: var(--primary); height: 100%; width: 0%; transition: 0.3s; }
+
+        /* Question Blocks */
+        .question-card { display: none; }
+        .question-card.active { display: block; }
+        .question-text { font-size: 18px; font-weight: 600; margin-bottom: 20px; color: var(--text); }
+        
+        /* Options */
+        .option { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 15px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f5f3ff; }
+        .option input[type="radio"] { width: 18px; height: 18px; accent-color: var(--primary); }
+
+        /* Navigation Buttons */
+        .navigation-box { display: flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid #f1f5f9; padding-top: 20px; }
+        .btn { padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; transition: 0.3s; font-size: 15px; }
+        .btn-prev { background: #e2e8f0; color: var(--text); }
+        .btn-prev:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-next { background: var(--primary); color: white; }
+        .btn-submit { background: #10b981; color: white; display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="test-container">
+        <div class="test-header">
+            <h2 style="margin:0; font-size: 20px;">{{ subject_name }} Imtihoni</h2>
+            <div class="timer-box">
+                <i class="fa-solid fa-clock"></i> <span id="timer">30:00</span>
+            </div>
+        </div>
+
+        {% if questions %}
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+
+        <form id="testForm" action="/submit-test" method="post">
+            <input type="hidden" name="username" value="{{ username }}">
+            <input type="hidden" name="subject_name" value="{{ subject_name }}">
+            
+            {% for q in questions %}
+            <div class="question-card {% if loop.first %}active{% endif %}" id="q_block_{{ loop.index0 }}">
+                <div class="question-text">Savol {{ loop.index }} / {{ questions|length }}: <br><br>{{ q[1] }}</div>
+                
+                <label class="option">
+                    <input type="radio" name="q_{{ q[0] }}" value="A"> <strong>A)</strong> {{ q[2] }}
+                </label>
+                <label class="option">
+                    <input type="radio" name="q_{{ q[0] }}" value="B"> <strong>B)</strong> {{ q[3] }}
+                </label>
+                <label class="option">
+                    <input type="radio" name="q_{{ q[0] }}" value="C"> <strong>C)</strong> {{ q[4] }}
+                </label>
+                <label class="option">
+                    <input type="radio" name="q_{{ q[0] }}" value="D"> <strong>D)</strong> {{ q[5] }}
+                </label>
+            </div>
+            {% endfor %}
+            
+            <div class="navigation-box">
+                <button type="button" class="btn btn-prev" id="prevBtn" onclick="changeQuestion(-1)" disabled>Orqaga</button>
+                <button type="button" class="btn btn-next" id="nextBtn" onclick="changeQuestion(1)">Keyingi savol</button>
+                <button type="submit" class="btn btn-submit" id="submitBtn">Testni yakunlash</button>
+            </div>
+        </form>
+
+        <div id="meta-data" data-total="{{ questions|length }}" style="display: none;"></div>
+
+        <script>
+            let currentIdx = 0;
+            // Xavfsiz usul: element atributidan o'qiymiz. Shunda qizil xatoliklar yo'qoladi!
+            const totalQuestions = parseInt(document.getElementById('meta-data').getAttribute('data-total'));
+            
+            function updateUI() {
+                document.querySelectorAll('.question-card').forEach((card, idx) => {
+                    card.classList.toggle('active', idx === currentIdx);
+                });
+                
+                document.getElementById('prevBtn').disabled = (currentIdx === 0);
+                
+                if (currentIdx === totalQuestions - 1) {
+                    document.getElementById('nextBtn').style.display = 'none';
+                    document.getElementById('submitBtn').style.display = 'block';
+                } else {
+                    document.getElementById('nextBtn').style.display = 'block';
+                    document.getElementById('submitBtn').style.display = 'none';
+                }
+                
+                let progressPercent = ((currentIdx + 1) / totalQuestions) * 100;
+                document.getElementById('progress').style.width = progressPercent + '%';
+            }
+
+            function changeQuestion(step) {
+                currentIdx += step;
+                if (currentIdx >= 0 && currentIdx < totalQuestions) {
+                    updateUI();
+                }
+            }
+
+            let timeInSeconds = 30 * 60; 
+            const timerElement = document.getElementById('timer');
+
+            const countdown = setInterval(() => {
+                let minutes = Math.floor(timeInSeconds / 60);
+                let seconds = timeInSeconds % 60;
+
+                seconds = seconds < 10 ? '0' + seconds : seconds;
+                minutes = minutes < 10 ? '0' + minutes : minutes;
+
+                timerElement.textContent = `${minutes}:${seconds}`;
+
+                if (timeInSeconds <= 0) {
+                    clearInterval(countdown);
+                    alert("Vaqtingiz tugadi! Natijalar avtomatik yuboriladi.");
+                    document.getElementById('testForm').submit();
+                }
+                timeInSeconds--;
+            }, 1000);
+
+            if (totalQuestions > 0) {
+                updateUI();
+            }
+        </script>
+
+        {% else %}
+        <p style="text-align: center; color: #64748b; font-size: 16px; margin: 40px 0;">
+            <i class="fa-solid fa-folder-open" style="font-size: 40px; color: #cbd5e1; display: block; margin-bottom: 10px;"></i>
+            Hozircha bu fanga oid test savollari yuklanmagan.
+        </p>
+        <div style="text-align: center;">
+            <a href="/cabinet?user={{ username }}" style="color: var(--primary); font-weight: 600; text-decoration: none;">
+                <i class="fa-solid fa-arrow-left"></i> Kabinetga qaytish
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
